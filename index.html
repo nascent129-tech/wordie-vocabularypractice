@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wordie – Your Daily Vocabulary Boost</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f1a;
+    --surface: #161927;
+    --surface2: #1e2235;
+    --border: rgba(255,255,255,0.07);
+    --text: #f0f2ff;
+    --muted: #7b82a8;
+    --accent1: #7c6af7;
+    --accent2: #f7a26a;
+    --accent3: #5ce8c4;
+    --accent4: #f76a8a;
+    --accent5: #6ac8f7;
+    --correct: #5ce8c4;
+    --wrong: #f76a8a;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* HEADER */
+  header {
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13,15,26,0.9);
+    backdrop-filter: blur(12px);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.6rem;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, var(--accent1), var(--accent5));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .logo span {
+    background: linear-gradient(135deg, var(--accent2), var(--accent4));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .tagline {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-style: italic;
+    letter-spacing: 0.5px;
+  }
+
+  /* MAIN */
+  main { flex: 1; padding: 40px 24px; max-width: 1100px; margin: 0 auto; width: 100%; }
+
+  /* HOME SCREEN */
+  #screen-home { animation: fadeIn 0.5s ease; }
+  .home-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .home-subtitle { color: var(--muted); margin-bottom: 36px; font-size: 0.95rem; }
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .cat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .cat-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--card-color, var(--accent1));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .cat-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+  .cat-card:hover::before { opacity: 0.06; }
+  .cat-card:hover { border-color: var(--card-color, var(--accent1)); }
+  .cat-emoji { font-size: 2.4rem; margin-bottom: 12px; display: block; }
+  .cat-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 6px;
+  }
+  .cat-mode {
+    font-size: 0.72rem;
+    color: var(--muted);
+    background: var(--surface2);
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+  .cat-count { font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
+
+  /* PRACTICE SCREEN */
+  #screen-practice { display: none; animation: fadeIn 0.4s ease; }
+  .practice-header {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 28px; flex-wrap: wrap;
+  }
+  .btn-back {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 18px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    transition: background 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-back:hover { background: var(--surface); }
+  .practice-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+  }
+  .progress-bar-wrap {
+    width: 100%; background: var(--surface2);
+    border-radius: 30px; height: 6px; margin-bottom: 28px;
+    border: 1px solid var(--border);
+  }
+  .progress-bar-fill {
+    height: 100%; border-radius: 30px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent5));
+    transition: width 0.4s ease;
+  }
+  .score-badge {
+    font-size: 0.82rem; color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .score-badge span { color: var(--accent3); font-weight: 600; }
+
+  /* ACTIVITY AREA */
+  .activity-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 28px;
+    min-height: 320px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+  }
+
+  /* FLASHCARD */
+  .flashcard-scene {
+    width: 300px; max-width: 100%;
+    height: 200px;
+    perspective: 1000px;
+    cursor: pointer;
+    margin: 0 auto 24px;
+  }
+  .flashcard-inner {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(.4,0,.2,1);
+  }
+  .flashcard-scene.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .flashcard-face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    border-radius: 16px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .flashcard-front {
+    background: linear-gradient(135deg, var(--surface2), #252a42);
+    border: 1px solid var(--border);
+  }
+  .flashcard-back {
+    background: linear-gradient(135deg, #1a2a1e, #1e3028);
+    border: 1px solid rgba(92,232,196,0.2);
+    transform: rotateY(180deg);
+  }
+  .flashcard-emoji { font-size: 3.5rem; margin-bottom: 10px; }
+  .flashcard-hint { font-size: 0.82rem; color: var(--muted); }
+  .flashcard-word {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem; font-weight: 700;
+    color: var(--accent3);
+  }
+  .flashcard-thai { font-size: 0.95rem; color: var(--muted); margin-top: 6px; }
+  .flashcard-nav { display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+
+  /* QUIZ */
+  .quiz-question-emoji { font-size: 4rem; margin-bottom: 16px; }
+  .quiz-question-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem; font-weight: 600;
+    margin-bottom: 24px; color: var(--muted);
+  }
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px; width: 100%; max-width: 420px;
+  }
+  .quiz-option {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    transition: all 0.15s;
+    text-align: left;
+  }
+  .quiz-option:hover:not(:disabled) {
+    border-color: var(--accent1);
+    background: rgba(124,106,247,0.1);
+  }
+  .quiz-option.correct { border-color: var(--correct); background: rgba(92,232,196,0.12); color: var(--correct); }
+  .quiz-option.wrong { border-color: var(--wrong); background: rgba(247,106,138,0.1); color: var(--wrong); }
+  .quiz-option:disabled { cursor: default; }
+
+  /* TYPE ANSWER */
+  .type-emoji { font-size: 4rem; margin-bottom: 16px; }
+  .type-hint-text {
+    font-size: 1.05rem; color: var(--text);
+    margin-bottom: 4px; font-weight: 500;
+  }
+  .type-sublabel {
+    font-size: 0.82rem; color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .type-letter-hint {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem; letter-spacing: 6px;
+    color: var(--accent2); margin-bottom: 20px;
+  }
+  .type-input {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    color: var(--text);
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    width: 100%; max-width: 320px;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .type-input:focus { border-color: var(--accent1); }
+  .type-input.correct { border-color: var(--correct); background: rgba(92,232,196,0.08); }
+  .type-input.wrong { border-color: var(--wrong); background: rgba(247,106,138,0.08); }
+  .type-feedback { font-size: 0.9rem; margin-top: 10px; min-height: 22px; }
+
+  /* MATCH */
+  .match-instruction { font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; }
+  .match-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; width: 100%; max-width: 560px;
+  }
+  .match-col { display: flex; flex-direction: column; gap: 10px; }
+  .match-col-label {
+    font-size: 0.7rem; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: 4px; font-weight: 600;
+  }
+  .match-item {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 0.85rem;
+    text-align: center;
+    min-height: 48px;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1.3;
+  }
+  .match-item.selected { border-color: var(--accent1); background: rgba(124,106,247,0.15); }
+  .match-item.matched { border-color: var(--correct); background: rgba(92,232,196,0.12); color: var(--correct); cursor: default; opacity: 0.7; }
+  .match-item.wrong-match { border-color: var(--wrong); background: rgba(247,106,138,0.1); }
+  .match-item.emoji-item {
+    font-size: 2rem;
+    min-height: 64px;
+  }
+  @media (max-width: 600px) {
+    .match-item.emoji-item { font-size: 1.7rem; min-height: 56px; }
+  }
+
+  /* UNSCRAMBLE */
+  .unscramble-emoji { font-size: 3.5rem; margin-bottom: 8px; }
+  .unscramble-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .unscramble-thai {
+    font-size: 1.05rem; color: var(--text); font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .unscramble-sublabel { font-size: 0.78rem; color: var(--muted); margin-bottom: 20px; }
+  .scramble-letters {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: center; margin-bottom: 20px;
+  }
+  .letter-tile {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+    user-select: none;
+  }
+  .letter-tile:hover:not(.used) { border-color: var(--accent1); background: rgba(124,106,247,0.15); }
+  .letter-tile.used { opacity: 0.3; cursor: default; pointer-events: none; }
+  .answer-slots {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: center; margin-bottom: 16px; min-height: 52px;
+  }
+  .answer-slot {
+    background: rgba(124,106,247,0.08);
+    border: 2px dashed rgba(124,106,247,0.3);
+    border-radius: 8px;
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem; font-weight: 700;
+    color: var(--accent1);
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .answer-slot:hover { border-color: var(--accent4); }
+  .answer-slot.correct-slot { border-color: var(--correct); background: rgba(92,232,196,0.1); color: var(--correct); border-style: solid; }
+
+  /* BUTTONS */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent1), var(--accent5));
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: opacity 0.2s, transform 0.15s;
+    margin-top: 16px;
+  }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 11px 24px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    transition: background 0.2s;
+    margin-top: 16px;
+  }
+  .btn-secondary:hover { background: var(--surface); }
+  .feedback-msg {
+    font-size: 0.95rem; margin-top: 12px; min-height: 24px; font-weight: 500;
+  }
+  .feedback-msg.correct { color: var(--correct); }
+  .feedback-msg.wrong { color: var(--wrong); }
+
+  /* RESULT SCREEN */
+  #screen-result { display: none; animation: fadeIn 0.5s ease; text-align: center; }
+  .result-emoji { font-size: 4rem; margin-bottom: 16px; }
+  .result-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem; font-weight: 800; margin-bottom: 8px;
+  }
+  .result-score {
+    font-size: 3.5rem; font-family: 'Syne', sans-serif;
+    font-weight: 800; margin: 16px 0;
+  }
+  .result-score span { font-size: 1.2rem; color: var(--muted); }
+  .result-stars { font-size: 2rem; margin-bottom: 20px; }
+  .result-msg { color: var(--muted); margin-bottom: 28px; font-size: 0.95rem; }
+  .result-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  footer strong {
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.5px;
+  }
+  footer .tm { font-size: 0.65rem; vertical-align: super; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 600px) {
+    header { padding: 12px 16px; }
+    main { padding: 20px 12px; }
+    .categories-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .cat-card { padding: 18px 14px; }
+    .cat-emoji { font-size: 2rem; }
+    .activity-area { padding: 20px 12px; min-height: 280px; }
+    .quiz-options { grid-template-columns: 1fr; max-width: 100%; }
+    .quiz-option { padding: 13px 14px; }
+    .logo { font-size: 1.25rem; }
+    .tagline { font-size: 0.65rem; }
+    .match-grid { gap: 7px; max-width: 100%; }
+    .match-item { font-size: 0.75rem; padding: 8px 7px; min-height: 44px; }
+    .flashcard-scene { width: 260px; height: 180px; }
+    .flashcard-word { font-size: 1.5rem; }
+    .letter-tile { width: 38px; height: 38px; font-size: 1rem; }
+    .answer-slot { width: 38px; height: 38px; font-size: 1rem; }
+    .type-input { font-size: 1rem; padding: 10px 14px; }
+    .practice-header { gap: 10px; margin-bottom: 18px; }
+    .practice-title { font-size: 1.05rem; }
+    .result-score { font-size: 2.8rem; }
+    .result-title { font-size: 1.6rem; }
+    .btn-primary, .btn-secondary { padding: 11px 20px; font-size: 0.88rem; }
+    .unscramble-sublabel { font-size: 0.72rem; }
+    .scramble-letters { gap: 6px; }
+    .answer-slots { gap: 6px; }
+  }
+  @media (max-width: 380px) {
+    .categories-grid { grid-template-columns: repeat(2, 1fr); }
+    .letter-tile { width: 34px; height: 34px; font-size: 0.9rem; }
+    .answer-slot { width: 34px; height: 34px; font-size: 0.9rem; }
+    .match-item { font-size: 0.7rem; padding: 6px 5px; min-height: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Word<span>ie</span></div>
+    <div class="tagline">Your Daily Vocabulary Boost</div>
+  </div>
+</header>
+
+<main>
+  <!-- HOME SCREEN -->
+  <div id="screen-home">
+    <div class="home-title">Choose a Category 🎯</div>
+    <div class="home-subtitle">Pick a topic and start practicing. Each category has a different activity!</div>
+    <div class="categories-grid" id="categories-grid"></div>
+  </div>
+
+  <!-- PRACTICE SCREEN -->
+  <div id="screen-practice">
+    <div class="practice-header">
+      <button class="btn-back" onclick="goHome()">← Back</button>
+      <div class="practice-title" id="practice-title"></div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill"></div></div>
+    <div class="score-badge">Score: <span id="score-display">0</span> / <span id="total-display">0</span></div>
+    <div class="activity-area" id="activity-area"></div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="screen-result">
+    <div class="result-emoji" id="result-emoji"></div>
+    <div class="result-title" id="result-title"></div>
+    <div class="result-stars" id="result-stars"></div>
+    <div class="result-score" id="result-score"></div>
+    <div class="result-msg" id="result-msg"></div>
+    <div class="result-btns">
+      <button class="btn-primary" id="btn-retry">Try Again</button>
+      <button class="btn-secondary" onclick="goHome()">All Categories</button>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <strong>Steady Ground<span class="tm">™</span></strong><br>
+  Train Smarter. Build Stronger Foundations.<br>
+  by Kru Jaa
+</footer>
+
+<script>
+const CATEGORIES = [
+  {
+    id: 'free-time', name: 'Free Time Activities', emoji: '🏃',
+    color: '#7c6af7', mode: 'quiz',
+    question: 'What activity does this emoji show?',
+    words: [
+      {w:'read', e:'📖', t:'อ่านหนังสือ'}, {w:'draw / paint', e:'🎨', t:'วาดรูป / ระบายสี'}, {w:'write', e:'✍️', t:'เขียน'},
+      {w:'cook', e:'🍳', t:'ทำอาหาร'}, {w:'take photos', e:'📷', t:'ถ่ายรูป'}, {w:'listen to music', e:'🎵', t:'ฟังเพลง'},
+      {w:'watch television', e:'📺', t:'ดูโทรทัศน์'}, {w:'watch a movie', e:'🎬', t:'ดูหนัง'}, {w:'see a play', e:'🎭', t:'ดูละครเวที'},
+      {w:'meet friends', e:'👫', t:'พบเพื่อน'}, {w:'go shopping', e:'🛍️', t:'ไปช้อปปิ้ง'}, {w:'go to the gym', e:'🏋️', t:'ไปฟิตเนส'},
+      {w:'go cycling', e:'🚴', t:'ปั่นจักรยาน'}, {w:'go running', e:'🏃', t:'วิ่งออกกำลัง'}, {w:'go camping', e:'⛺', t:'ตั้งแคมป์'},
+      {w:'do exercise', e:'🤸', t:'ออกกำลังกาย'}, {w:'play sports', e:'⚽', t:'เล่นกีฬา'}, {w:'play board games', e:'♟️', t:'เล่นบอร์ดเกม'},
+      {w:'play video games', e:'🎮', t:'เล่นวิดีโอเกม'}, {w:'play an instrument', e:'🎸', t:'เล่นดนตรี'}, {w:'do yoga / meditate', e:'🧘', t:'ทำโยคะ / นั่งสมาธิ'},
+      {w:'go hiking', e:'🥾', t:'เดินป่า'}, {w:'stay at home', e:'🛋️', t:'อยู่บ้าน'}, {w:'go out for a meal', e:'🍽️', t:'ออกไปกินข้าว'},
+      {w:'visit a museum', e:'🏛️', t:'เยี่ยมชมพิพิธภัณฑ์'}
+    ]
+  },
+  {
+    id: 'food', name: 'Food & Drinks', emoji: '🍜',
+    color: '#f7a26a', mode: 'type',
+    question: 'Look at the picture. Type the English word:',
+    words: [
+      {w:'apple', e:'🍎', t:'แอปเปิ้ล'}, {w:'banana', e:'🍌', t:'กล้วย'}, {w:'orange', e:'🍊', t:'ส้ม'},
+      {w:'bread', e:'🍞', t:'ขนมปัง'}, {w:'rice', e:'🍚', t:'ข้าว'}, {w:'noodles', e:'🍜', t:'ก๋วยเตี๋ยว'},
+      {w:'pizza', e:'🍕', t:'พิซซ่า'}, {w:'burger', e:'🍔', t:'เบอร์เกอร์'}, {w:'salad', e:'🥗', t:'สลัด'},
+      {w:'soup', e:'🍲', t:'ซุป'}, {w:'sushi', e:'🍣', t:'ซูชิ'}, {w:'cake', e:'🎂', t:'เค้ก'},
+      {w:'cookie', e:'🍪', t:'คุกกี้'}, {w:'ice cream', e:'🍦', t:'ไอศกรีม'}, {w:'water', e:'💧', t:'น้ำ'},
+      {w:'juice', e:'🥤', t:'น้ำผลไม้'}, {w:'coffee', e:'☕', t:'กาแฟ'}, {w:'tea', e:'🍵', t:'ชา'},
+      {w:'milk', e:'🥛', t:'นม'}, {w:'egg', e:'🥚', t:'ไข่'}
+    ]
+  },
+  {
+    id: 'transport', name: 'Transport', emoji: '🚗',
+    color: '#6ac8f7', mode: 'flashcard',
+    question: '',
+    words: [
+      {w:'car', e:'🚗', t:'รถยนต์'}, {w:'bus', e:'🚌', t:'รถบัส'}, {w:'train', e:'🚂', t:'รถไฟ'},
+      {w:'airplane', e:'✈️', t:'เครื่องบิน'}, {w:'bicycle', e:'🚲', t:'จักรยาน'}, {w:'motorcycle', e:'🏍️', t:'รถมอเตอร์ไซค์'},
+      {w:'taxi', e:'🚕', t:'แท็กซี่'}, {w:'ship', e:'🚢', t:'เรือ'}, {w:'helicopter', e:'🚁', t:'เฮลิคอปเตอร์'},
+      {w:'truck', e:'🚚', t:'รถบรรทุก'}, {w:'subway', e:'🚇', t:'รถไฟฟ้าใต้ดิน'}, {w:'tram', e:'🚋', t:'รถราง'},
+      {w:'boat', e:'⛵', t:'เรือ'}, {w:'van', e:'🚐', t:'รถตู้'}, {w:'scooter', e:'🛵', t:'สกู๊ตเตอร์'}
+    ]
+  },
+  {
+    id: 'home', name: 'Home & Furniture', emoji: '🏠',
+    color: '#5ce8c4', mode: 'match',
+    question: 'Match each emoji with the correct English word.',
+    words: [
+      {w:'sofa', e:'🛋️', t:'โซฟา'}, {w:'bed', e:'🛏️', t:'เตียงนอน'}, {w:'lamp', e:'💡', t:'โคมไฟ'},
+      {w:'mirror', e:'🪞', t:'กระจก'}, {w:'door', e:'🚪', t:'ประตู'}, {w:'window', e:'🪟', t:'หน้าต่าง'},
+      {w:'chair', e:'💺', t:'เก้าอี้'}, {w:'sink', e:'🚰', t:'อ่างล้างจาน'}, {w:'bathtub', e:'🛁', t:'อ่างอาบน้ำ'},
+      {w:'toilet', e:'🚽', t:'ชักโครก'}, {w:'clock', e:'🕐', t:'นาฬิกา'}, {w:'candle', e:'🕯️', t:'เทียน'}
+    ]
+  },
+  {
+    id: 'clothes', name: 'Clothes', emoji: '👔',
+    color: '#f76a8a', mode: 'unscramble',
+    question: '',
+    words: [
+      {w:'T-shirt', e:'👕', t:'เสื้อยืด'}, {w:'dress', e:'👗', t:'ชุดเดรส'}, {w:'coat', e:'🧥', t:'เสื้อโค้ท'},
+      {w:'shoes', e:'👟', t:'รองเท้า'}, {w:'hat', e:'🎩', t:'หมวก'}, {w:'socks', e:'🧦', t:'ถุงเท้า'},
+      {w:'scarf', e:'🧣', t:'ผ้าพันคอ'}, {w:'gloves', e:'🧤', t:'ถุงมือ'}, {w:'boots', e:'👢', t:'รองเท้าบู๊ท'},
+      {w:'vest', e:'🦺', t:'เสื้อกั๊ก'}, {w:'cap', e:'🧢', t:'หมวกแก๊ป'}, {w:'tie', e:'👔', t:'เนคไท'},
+      {w:'swimsuit', e:'🩱', t:'ชุดว่ายน้ำ'}, {w:'shorts', e:'🩳', t:'กางเกงขาสั้น'}, {w:'sandals', e:'🩴', t:'รองเท้าแตะ'}
+    ]
+  },
+  {
+    id: 'feelings', name: 'Feelings & Emotions', emoji: '😊',
+    color: '#f7e26a', mode: 'quiz',
+    question: 'Choose the word that best describes this emoji.',
+    words: [
+      {w:'happy', e:'😊', t:'มีความสุข'}, {w:'sad', e:'😢', t:'เศร้า'}, {w:'angry', e:'😠', t:'โกรธ'},
+      {w:'scared', e:'😨', t:'กลัว'}, {w:'excited', e:'🤩', t:'ตื่นเต้น'}, {w:'bored', e:'😑', t:'เบื่อ'},
+      {w:'tired', e:'😴', t:'เหนื่อย'}, {w:'surprised', e:'😲', t:'ประหลาดใจ'}, {w:'frustrated', e:'😤', t:'หงุดหงิด'},
+      {w:'nervous', e:'😰', t:'กังวล'}, {w:'confused', e:'😕', t:'สับสน'}, {w:'lonely', e:'😔', t:'เหงา'},
+      {w:'grateful', e:'🥹🙏', t:'ซาบซึ้งขอบคุณ'}, {w:'embarrassed', e:'😳', t:'อาย'}, {w:'calm', e:'😌', t:'สงบ'},
+      {w:'proud', e:'🏆', t:'ภาคภูมิใจ'}
+    ]
+  },
+  {
+    id: 'nature', name: 'Nature & Environment', emoji: '🌿',
+    color: '#6af78a', mode: 'type',
+    question: 'Read the Thai word. Type the English word:',
+    words: [
+      {w:'tree', e:'🌳', t:'ต้นไม้ (มีลำต้นและใบ)'}, {w:'flower', e:'🌸', t:'ดอกไม้'}, {w:'river', e:'🏞️', t:'แม่น้ำ (น้ำไหล)'},
+      {w:'mountain', e:'⛰️', t:'ภูเขา'}, {w:'ocean', e:'🌊', t:'มหาสมุทร (ทะเลขนาดใหญ่)'}, {w:'forest', e:'🌲', t:'ป่าไม้ (ต้นไม้จำนวนมาก)'},
+      {w:'rain', e:'🌧️', t:'ฝน'}, {w:'sun', e:'☀️', t:'ดวงอาทิตย์'}, {w:'cloud', e:'☁️', t:'เมฆ'},
+      {w:'wind', e:'💨', t:'ลม'}, {w:'snow', e:'❄️', t:'หิมะ'}, {w:'grass', e:'🌿', t:'หญ้า (พืชเตี้ยสีเขียว)'},
+      {w:'rock', e:'🪨', t:'หิน / ก้อนหิน'}, {w:'lake', e:'🏔️', t:'ทะเลสาบ (น้ำนิ่ง ล้อมรอบด้วยบก)'}, {w:'island', e:'🏝️', t:'เกาะ (บกกลางน้ำ)'}
+    ]
+  },
+  {
+    id: 'jobs', name: 'Jobs & Occupations', emoji: '💼',
+    color: '#c86af7', mode: 'flashcard',
+    question: 'What job does this emoji represent?',
+    words: [
+      {w:'teacher', e:'👩‍🏫', t:'ครู / อาจารย์'}, {w:'doctor', e:'👨‍⚕️', t:'แพทย์'}, {w:'nurse', e:'💉', t:'พยาบาล (ช่วยดูแลผู้ป่วย ≠ doctor)'},
+      {w:'engineer', e:'👷', t:'วิศวกร'}, {w:'chef', e:'👨‍🍳', t:'เชฟ / พ่อครัว'}, {w:'police officer', e:'👮', t:'ตำรวจ'},
+      {w:'farmer', e:'👩‍🌾', t:'เกษตรกร'}, {w:'artist', e:'🧑‍🎨', t:'ศิลปิน'}, {w:'pilot', e:'👨‍✈️', t:'นักบิน'},
+      {w:'firefighter', e:'🧑‍🚒', t:'นักดับเพลิง'}, {w:'lawyer', e:'👨‍💼📜⚖️', t:'ทนายความ'}, {w:'scientist', e:'🔬', t:'นักวิทยาศาสตร์'},
+      {w:'soldier', e:'💂', t:'ทหาร'}, {w:'dentist', e:'🦷', t:'ทันตแพทย์'}, {w:'writer', e:'✍️', t:'นักเขียน'},
+      {w:'judge', e:'👨‍⚖️', t:'ผู้พิพากษา'}, {w:'singer', e:'🎤', t:'นักร้อง'}
+    ]
+  },
+  {
+    id: 'body', name: 'Body & Health', emoji: '🏥',
+    color: '#f76a6a', mode: 'match-def',
+    question: 'Match each definition with the correct word.',
+    words: [
+      {w:'eye', def:'You use this to see things around you.'},
+      {w:'ear', def:'You use this to hear sounds and music.'},
+      {w:'nose', def:'You use this to breathe and smell.'},
+      {w:'mouth', def:'You use this to eat, drink, and speak.'},
+      {w:'heart', def:'This organ pumps blood around your body.'},
+      {w:'lung', def:'This organ is used for breathing air.'},
+      {w:'stomach', def:'This organ digests the food you eat.'},
+      {w:'brain', def:'This organ controls your whole body and thoughts.'},
+      {w:'knee', def:'This is the joint in the middle of your leg.'},
+      {w:'finger', def:'You have five of these on each hand.'},
+      {w:'fever', def:'When your body temperature is higher than normal.'},
+      {w:'cough', def:'Forcing air out of your throat, often when sick.'},
+      {w:'headache', def:'A pain or ache felt inside your head.'},
+      {w:'sneeze', def:'Suddenly blowing air out through your nose.'},
+      {w:'sore throat', def:'A painful or scratchy feeling in your throat.'},
+      {w:'toothache', def:'A pain in or around one of your teeth.'}
+    ]
+  },
+  {
+    id: 'school', name: 'School & Education', emoji: '🎓',
+    color: '#f7d26a', mode: 'match-def',
+    question: 'Match each definition with the correct word.',
+    words: [
+      {w:'pencil', def:'A thin writing tool with a grey tip you can erase.'},
+      {w:'pen', def:'A writing tool that uses ink and cannot be erased.'},
+      {w:'ruler', def:'A flat tool used to draw straight lines and measure length.'},
+      {w:'eraser', def:'A small tool used to remove pencil marks from paper.'},
+      {w:'scissors', def:'A tool with two blades used to cut paper or cloth.'},
+      {w:'notebook', def:'A book with blank pages used for writing notes.'},
+      {w:'backpack', def:'A bag you carry on your back to school.'},
+      {w:'classroom', def:'The room at school where students learn and study.'},
+      {w:'homework', def:'School work that students do at home after class.'},
+      {w:'test', def:'A set of questions used to measure what you have learned.'},
+      {w:'library', def:'A place at school where you can borrow and read books.'},
+      {w:'dictionary', def:'A book that explains the meaning of words in a language.'},
+      {w:'calculator', def:'A device used to solve number problems and maths.'},
+      {w:'whiteboard', def:'A large white writing surface at the front of a classroom.'},
+      {w:'timetable', def:'A chart that shows the schedule of classes each day.'}
+    ]
+  }
+];
+
+// ---- STATE ----
+let currentCat = null;
+let currentWords = [];
+let currentIndex = 0;
+let score = 0;
+let totalQ = 0;
+
+// ---- HELPERS ----
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pick(arr, n, exclude = []) {
+  return shuffle(arr.filter(x => !exclude.includes(x))).slice(0, n);
+}
+function showScreen(id) {
+  ['screen-home','screen-practice','screen-result'].forEach(s => {
+    document.getElementById(s).style.display = s === id ? 'block' : 'none';
+  });
+}
+function goHome() {
+  showScreen('screen-home');
+}
+function updateProgress() {
+  const pct = currentWords.length === 0 ? 0 : (currentIndex / currentWords.length * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('score-display').textContent = score;
+  document.getElementById('total-display').textContent = currentIndex;
+}
+
+// ---- HOME ----
+function renderHome() {
+  const grid = document.getElementById('categories-grid');
+  grid.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    const modeLabel = {
+      quiz: 'Multiple Choice Quiz',
+      type: 'Type the Answer',
+      flashcard: 'Flashcard',
+      match: 'Match the Pairs',
+      'match-def': 'Match Definition',
+      unscramble: 'Unscramble Letters'
+    }[cat.mode] || cat.mode;
+    const card = document.createElement('div');
+    card.className = 'cat-card';
+    card.style.setProperty('--card-color', cat.color);
+    card.innerHTML = `
+      <span class="cat-emoji">${cat.emoji}</span>
+      <div class="cat-name">${cat.name}</div>
+      <div class="cat-mode">${modeLabel}</div>
+      <div class="cat-count">${cat.words.length} words</div>
+    `;
+    card.onclick = () => startCategory(cat);
+    grid.appendChild(card);
+  });
+}
+
+// ---- START CATEGORY ----
+function startCategory(cat) {
+  currentCat = cat;
+  currentWords = shuffle(cat.words);
+  currentIndex = 0; score = 0; totalQ = 0;
+  document.getElementById('practice-title').innerHTML = `${cat.emoji} ${cat.name}`;
+  document.getElementById('score-display').textContent = '0';
+  document.getElementById('total-display').textContent = '0';
+  document.getElementById('progress-fill').style.width = '0%';
+  showScreen('screen-practice');
+  renderActivity();
+}
+
+// ---- RENDER ACTIVITY ----
+function renderActivity() {
+  if (currentIndex >= currentWords.length) {
+    showResult(); return;
+  }
+  updateProgress();
+  const area = document.getElementById('activity-area');
+  area.innerHTML = '';
+  const word = currentWords[currentIndex];
+  const mode = currentCat.mode;
+
+  if (mode === 'flashcard') renderFlashcard(area, word);
+  else if (mode === 'quiz') renderQuiz(area, word);
+  else if (mode === 'type') renderType(area, word);
+  else if (mode === 'match') renderMatch(area);
+  else if (mode === 'match-def') renderMatchDef(area);
+  else if (mode === 'unscramble') renderUnscramble(area, word);
+}
+
+// ---- FLASHCARD ----
+function renderFlashcard(area, word) {
+  area.innerHTML = `
+    <div style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;">Card ${currentIndex+1} of ${currentWords.length} — Tap the card to reveal the answer!</div>
+    <div class="flashcard-scene" id="fc" onclick="flipCard()">
+      <div class="flashcard-inner">
+        <div class="flashcard-face flashcard-front">
+          <div class="flashcard-emoji">${word.e}</div>
+          <div class="flashcard-hint">${currentCat.question || 'What is this in English?'}</div>
+        </div>
+        <div class="flashcard-face flashcard-back">
+          <div class="flashcard-word">${word.w}</div>
+          <div class="flashcard-thai">${word.t}</div>
+        </div>
+      </div>
+    </div>
+    <div class="flashcard-nav" id="fc-nav" style="display:none;">
+      <button class="btn-secondary" onclick="flashcardNext(false)">😕 Still learning</button>
+      <button class="btn-primary" onclick="flashcardNext(true)">✅ Got it!</button>
+    </div>
+  `;
+}
+function flipCard() {
+  const fc = document.getElementById('fc');
+  fc.classList.toggle('flipped');
+  if (fc.classList.contains('flipped')) {
+    document.getElementById('fc-nav').style.display = 'flex';
+  }
+}
+function flashcardNext(knew) {
+  if (knew) score++;
+  totalQ++;
+  currentIndex++;
+  updateProgress();
+  renderActivity();
+}
+
+// ---- QUIZ ----
+function renderQuiz(area, word) {
+  const allWords = currentCat.words;
+  const wrong3 = pick(allWords, 3, [word]);
+  const options = shuffle([word, ...wrong3]);
+  const questionText = currentCat.question || 'What does this emoji mean?';
+
+  area.innerHTML = `
+    <div class="quiz-question-emoji">${word.e}</div>
+    <div class="quiz-question-text">${questionText}</div>
+    <div class="quiz-options" id="quiz-opts">
+      ${options.map(o => `<button class="quiz-option" onclick="checkQuiz(this,'${o.w.replace(/'/g,"\\'")}','${word.w.replace(/'/g,"\\'")}')">${o.w}</button>`).join('')}
+    </div>
+    <div class="feedback-msg" id="quiz-feedback"></div>
+  `;
+}
+function checkQuiz(btn, chosen, correct) {
+  totalQ++;
+  const opts = document.querySelectorAll('.quiz-option');
+  opts.forEach(o => { o.disabled = true; if (o.textContent.trim() === correct) o.classList.add('correct'); });
+  const fb = document.getElementById('quiz-feedback');
+  if (chosen === correct) {
+    score++;
+    btn.classList.add('correct');
+    fb.textContent = '✅ Correct!'; fb.className = 'feedback-msg correct';
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = `❌ The answer is "${correct}"`; fb.className = 'feedback-msg wrong';
+  }
+  updateProgress();
+  setTimeout(() => { currentIndex++; renderActivity(); }, 1200);
+}
+
+// ---- TYPE ----
+function renderType(area, word) {
+  const hint = word.w[0].toUpperCase() + ' _'.repeat(word.w.length - 1);
+  const questionText = currentCat.question || 'Type the English word:';
+  area.innerHTML = `
+    <div class="type-emoji">${word.e}</div>
+    <div class="type-hint-text">${word.t}</div>
+    <div class="type-sublabel">${questionText}</div>
+    <div class="type-letter-hint">${hint}</div>
+    <input class="type-input" id="type-input" type="text" placeholder="Type here..." autocomplete="off" autocapitalize="off" spellcheck="false" />
+    <div class="type-feedback" id="type-fb"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <button class="btn-primary" onclick="checkType()">Check ✓</button>
+      <button class="btn-secondary" onclick="skipType()">Skip →</button>
+    </div>
+  `;
+  const inp = document.getElementById('type-input');
+  inp.focus();
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') checkType(); });
+}
+function checkType() {
+  const inp = document.getElementById('type-input');
+  const fb = document.getElementById('type-fb');
+  const word = currentWords[currentIndex];
+  const val = inp.value.trim().toLowerCase();
+  totalQ++;
+  if (val === word.w.toLowerCase()) {
+    score++;
+    inp.classList.add('correct');
+    fb.textContent = '✅ Correct!'; fb.style.color = 'var(--correct)';
+    updateProgress();
+    setTimeout(() => { currentIndex++; renderActivity(); }, 900);
+  } else {
+    inp.classList.add('wrong');
+    fb.textContent = `❌ The answer is "${word.w}"`; fb.style.color = 'var(--wrong)';
+    updateProgress();
+    setTimeout(() => { currentIndex++; renderActivity(); }, 1500);
+  }
+}
+function skipType() {
+  totalQ++;
+  updateProgress();
+  currentIndex++; renderActivity();
+}
+
+// ---- MATCH (emoji + word) ----
+let matchSelected = null;
+let matchPairs = [];
+let matchRound = 0;
+
+function renderMatch(area) {
+  matchRound = 0;
+  score = 0; totalQ = 0;
+  runMatchRound(area);
+}
+
+function runMatchRound(area) {
+  const allWords = currentCat.words;
+  const start = matchRound * 6;
+  matchPairs = shuffle(allWords).slice(start, start + 6);
+  if (matchPairs.length < 2) { currentIndex = currentWords.length; showResult(); return; }
+  matchSelected = null;
+
+  const leftCol = shuffle([...matchPairs]);
+  const rightCol = shuffle([...matchPairs]);
+
+  const questionText = currentCat.question || 'Match each emoji with the correct English word.';
+  area.innerHTML = `
+    <div class="match-instruction">${questionText}</div>
+    <div class="match-grid">
+      <div class="match-col">
+        <div class="match-col-label">Emoji</div>
+        ${leftCol.map(p => `<div class="match-item emoji-item" data-type="emoji" data-word="${p.w}" onclick="selectMatch(this)">${p.e}</div>`).join('')}
+      </div>
+      <div class="match-col">
+        <div class="match-col-label">Word</div>
+        ${rightCol.map(p => `<div class="match-item" data-type="word" data-word="${p.w}" onclick="selectMatch(this)">${p.w}</div>`).join('')}
+      </div>
+    </div>
+    <div class="feedback-msg" id="match-fb"></div>
+  `;
+}
+
+function selectMatch(el) {
+  if (el.classList.contains('matched')) return;
+  if (!matchSelected) {
+    el.classList.add('selected');
+    matchSelected = el;
+  } else {
+    if (matchSelected === el) { el.classList.remove('selected'); matchSelected = null; return; }
+    if (matchSelected.dataset.type === el.dataset.type) {
+      matchSelected.classList.remove('selected'); matchSelected = null;
+      el.classList.add('selected'); matchSelected = el; return;
+    }
+    const w1 = matchSelected.dataset.word, w2 = el.dataset.word;
+    const fb = document.getElementById('match-fb');
+    if (w1 === w2) {
+      score++;
+      [matchSelected, el].forEach(e => { e.classList.remove('selected'); e.classList.add('matched'); e.onclick = null; });
+      fb.textContent = '✅ Correct match!'; fb.style.color = 'var(--correct)';
+    } else {
+      [matchSelected, el].forEach(e => e.classList.add('wrong-match'));
+      fb.textContent = '❌ Try again!'; fb.style.color = 'var(--wrong)';
+      setTimeout(() => [matchSelected, el].forEach(e => e.classList.remove('wrong-match','selected')), 600);
+    }
+    totalQ++;
+    matchSelected = null;
+    updateProgress();
+    const matched = document.querySelectorAll('.match-item.matched').length;
+    if (matched === matchPairs.length * 2) {
+      currentIndex = currentWords.length;
+      setTimeout(() => showResult(), 800);
+    }
+  }
+}
+
+// ---- MATCH DEFINITION (Body & Health) ----
+let matchDefSelected = null;
+let matchDefPairs = [];
+let matchDefAllWords = [];
+let matchDefRoundIndex = 0;
+
+function renderMatchDef(area) {
+  matchDefAllWords = shuffle(currentCat.words);
+  matchDefRoundIndex = 0;
+  score = 0; totalQ = 0;
+  runMatchDefRound(area);
+}
+
+function runMatchDefRound(area) {
+  const start = matchDefRoundIndex * 5;
+  matchDefPairs = matchDefAllWords.slice(start, start + 5);
+  if (matchDefPairs.length < 2) { currentIndex = currentWords.length; showResult(); return; }
+  matchDefSelected = null;
+
+  const leftCol = shuffle([...matchDefPairs]);
+  const rightCol = shuffle([...matchDefPairs]);
+
+  const total = matchDefAllWords.length;
+  const roundNum = matchDefRoundIndex + 1;
+  const totalRounds = Math.ceil(total / 5);
+
+  const questionText = currentCat.question || 'Match each definition with the correct word.';
+  area.innerHTML = `
+    <div class="match-instruction">${questionText} <span style="color:var(--accent2);font-size:0.78rem;">Round ${roundNum}/${totalRounds}</span></div>
+    <div class="match-grid">
+      <div class="match-col">
+        <div class="match-col-label">Definition</div>
+        ${leftCol.map(p => `<div class="match-item" style="font-size:0.78rem;text-align:left;" data-type="def" data-word="${p.w}" onclick="selectMatchDef(this)">${p.def}</div>`).join('')}
+      </div>
+      <div class="match-col">
+        <div class="match-col-label">Word</div>
+        ${rightCol.map(p => `<div class="match-item" data-type="word" data-word="${p.w}" onclick="selectMatchDef(this)">${p.w}</div>`).join('')}
+      </div>
+    </div>
+    <div class="feedback-msg" id="matchdef-fb"></div>
+  `;
+}
+
+function selectMatchDef(el) {
+  if (el.classList.contains('matched')) return;
+  if (!matchDefSelected) {
+    el.classList.add('selected');
+    matchDefSelected = el;
+  } else {
+    if (matchDefSelected === el) { el.classList.remove('selected'); matchDefSelected = null; return; }
+    if (matchDefSelected.dataset.type === el.dataset.type) {
+      matchDefSelected.classList.remove('selected'); matchDefSelected = null;
+      el.classList.add('selected'); matchDefSelected = el; return;
+    }
+    const w1 = matchDefSelected.dataset.word, w2 = el.dataset.word;
+    const fb = document.getElementById('matchdef-fb');
+    if (w1 === w2) {
+      score++;
+      [matchDefSelected, el].forEach(e => { e.classList.remove('selected'); e.classList.add('matched'); e.onclick = null; });
+      fb.textContent = '✅ Correct!'; fb.style.color = 'var(--correct)';
+    } else {
+      [matchDefSelected, el].forEach(e => e.classList.add('wrong-match'));
+      fb.textContent = '❌ Try again!'; fb.style.color = 'var(--wrong)';
+      setTimeout(() => [matchDefSelected, el].forEach(e => e.classList.remove('wrong-match','selected')), 600);
+    }
+    totalQ++;
+    matchDefSelected = null;
+    updateProgress();
+    const matched = document.querySelectorAll('.match-item.matched').length;
+    if (matched === matchDefPairs.length * 2) {
+      matchDefRoundIndex++;
+      const nextStart = matchDefRoundIndex * 5;
+      if (nextStart >= matchDefAllWords.length) {
+        currentIndex = currentWords.length;
+        setTimeout(() => showResult(), 800);
+      } else {
+        setTimeout(() => {
+          const area = document.getElementById('activity-area');
+          runMatchDefRound(area);
+        }, 800);
+      }
+    }
+  }
+}
+
+// ---- UNSCRAMBLE ----
+let scrambleAnswer = [];
+let scrambleTileStates = [];
+
+function renderUnscramble(area, word) {
+  // Split by character, handle spaces as fixed separators
+  const fullWord = word.w.toUpperCase();
+  const letterChars = [...fullWord].filter(c => c !== ' ');
+  const letters = shuffle([...letterChars]);
+  scrambleAnswer = [];
+  scrambleTileStates = new Array(letters.length).fill(false);
+
+  // Store the letters array on window for access in renderSlots
+  window._scrambleLetters = letters;
+  window._scrambleFullWord = fullWord;
+
+  area.innerHTML = `
+    <div class="unscramble-emoji">${word.e}</div>
+    <div class="unscramble-label">Thai meaning</div>
+    <div class="unscramble-thai">${word.t}</div>
+    <div class="unscramble-sublabel">Tap the letters in the correct order to spell the English word.</div>
+    <div class="answer-slots" id="answer-slots"></div>
+    <div class="scramble-letters" id="scramble-letters">
+      ${letters.map((l, i) => `<div class="letter-tile" id="tile-${i}" onclick="pickLetter(${i})">${l}</div>`).join('')}
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+      <button class="btn-secondary" onclick="clearScramble()">Clear</button>
+      <button class="btn-primary" onclick="checkScramble()">Check ✓</button>
+    </div>
+    <div class="feedback-msg" id="scramble-fb"></div>
+  `;
+  renderSlots(letterChars.length);
+}
+
+function renderSlots(letterCount) {
+  const slots = document.getElementById('answer-slots');
+  if (!slots) return;
+  const fullWord = window._scrambleFullWord || '';
+  let letterIdx = 0;
+  let html = '';
+  for (let i = 0; i < fullWord.length; i++) {
+    if (fullWord[i] === ' ') {
+      html += `<div style="width:12px;height:38px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:0.7rem;">_</div>`;
+    } else {
+      if (letterIdx < scrambleAnswer.length) {
+        html += `<div class="answer-slot" onclick="removeLetter(${letterIdx})">${scrambleAnswer[letterIdx].l}</div>`;
+      } else {
+        html += `<div class="answer-slot"></div>`;
+      }
+      letterIdx++;
+    }
+  }
+  slots.innerHTML = html;
+}
+
+function pickLetter(idx) {
+  if (scrambleTileStates[idx]) return;
+  const tile = document.getElementById('tile-' + idx);
+  const letter = tile.textContent.trim();
+  scrambleTileStates[idx] = true;
+  tile.classList.add('used');
+  scrambleAnswer.push({l: letter, tileIdx: idx});
+  const letterChars = (window._scrambleFullWord || '').replace(/ /g,'');
+  renderSlots(letterChars.length);
+}
+
+function removeLetter(idx) {
+  const removed = scrambleAnswer.splice(idx, 1)[0];
+  if (removed) {
+    scrambleTileStates[removed.tileIdx] = false;
+    const tile = document.getElementById('tile-' + removed.tileIdx);
+    if (tile) tile.classList.remove('used');
+  }
+  const letterChars = (window._scrambleFullWord || '').replace(/ /g,'');
+  renderSlots(letterChars.length);
+}
+
+function clearScramble() {
+  scrambleAnswer = [];
+  scrambleTileStates.fill(false);
+  document.querySelectorAll('.letter-tile').forEach(t => t.classList.remove('used'));
+  const letterChars = (window._scrambleFullWord || '').replace(/ /g,'');
+  renderSlots(letterChars.length);
+}
+
+function checkScramble() {
+  const correct = window._scrambleFullWord || '';
+  const correctLetters = correct.replace(/ /g,'');
+  const ans = scrambleAnswer.map(a => a.l).join('');
+  totalQ++;
+  const fb = document.getElementById('scramble-fb');
+  if (ans === correctLetters) {
+    score++;
+    document.querySelectorAll('.answer-slot').forEach(s => s.classList.add('correct-slot'));
+    fb.textContent = '✅ Correct!'; fb.style.color = 'var(--correct)';
+  } else {
+    fb.textContent = `❌ The answer is "${correct.toLowerCase()}"`; fb.style.color = 'var(--wrong)';
+  }
+  updateProgress();
+  setTimeout(() => { currentIndex++; renderActivity(); }, 1300);
+}
+
+// ---- RESULT ----
+function showResult() {
+  const pct = totalQ === 0 ? 0 : Math.round(score / totalQ * 100);
+  let stars = '⭐', title = 'Keep Practicing!', msg = 'Every attempt makes you better. Try again!', emoji = '💪';
+  if (pct >= 90) { stars = '⭐⭐⭐'; title = 'Outstanding!'; msg = "You nailed it! Your vocabulary is impressive!"; emoji = '🏆'; }
+  else if (pct >= 70) { stars = '⭐⭐'; title = 'Great Job!'; msg = "You're getting really good! Keep it up!"; emoji = '🎉'; }
+  else if (pct >= 50) { stars = '⭐'; title = 'Good Effort!'; msg = "You're on the right track. Practice makes perfect!"; emoji = '🙌'; }
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-stars').textContent = stars;
+  document.getElementById('result-score').innerHTML = `${score} <span>/ ${totalQ}</span>`;
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('btn-retry').onclick = () => startCategory(currentCat);
+  showScreen('screen-result');
+}
+
+// ---- INIT ----
+renderHome();
+showScreen('screen-home');
+</script>
+</body>
+</html>
